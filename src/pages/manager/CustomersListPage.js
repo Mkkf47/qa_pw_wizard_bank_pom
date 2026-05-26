@@ -36,4 +36,14 @@ export class CustomersListPage {
   async assertOneRowPresent() {
     await expect(this.page.locator('table tbody tr')).toHaveCount(1);
   }
-}
+
+  async deleteAllCustomers() {
+    let rows = this.page.locator('table tbody tr');
+    while (await rows.count() > 0) {
+      const lastRow = rows.last();
+      await lastRow.getByRole('button').click();
+      await this.page.waitForTimeout(100); 
+      rows = this.page.locator('table tbody tr');
+    }
+    }
+  }
