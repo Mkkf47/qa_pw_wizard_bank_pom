@@ -1,9 +1,13 @@
-import { test } from '@playwright/test';
+import { test, expect } from '@playwright/test';
 import { faker } from '@faker-js/faker';
+import { AddCustomerPage } from '../../../src/pages/manager/AddCustomerPage';
+import { CustomersListPage } from '../../../src/pages/manager/CustomersListPage';
 
 let firstName;
 let lastName;
 let postalCode;
+let addCustomerPage;
+let customersListPage;
 
 test.beforeEach(async ({ page }) => {
   /* 
@@ -17,9 +21,19 @@ test.beforeEach(async ({ page }) => {
   firstName = faker.person.firstName();
   lastName = faker.person.lastName();
   postalCode = faker.location.zipCode();
+  addCustomerPage = new AddCustomerPage(page);
+  customersListPage = new CustomersListPage(page);
+  await addCustomerPage.open();
+  await addCustomerPage.fillCustomerDetails(firstName, lastName, postalCode);
+  await addCustomerPage.clickAddCustomer();
 });
 
 test('Assert manager can search customer by First Name', async ({ page }) => {
+  await customersListPage.open();
+  await customersListPage.searchForCustomer(firstName);
+  await customersListPage.assertManagerAddedNewCustomerDataVisible(firstName, lastName, postalCode);
+  await customersListPage.assertOneRowPresent();
+
   /* 
   Test:
   1. Open Customers page.

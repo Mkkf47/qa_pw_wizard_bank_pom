@@ -1,7 +1,22 @@
-import { test } from '@playwright/test';
+import { test, expect } from '@playwright/test';
 import { faker } from '@faker-js/faker';
+import { AddCustomerPage } from '../../../src/pages/manager/AddCustomerPage.js';
+import { CustomersListPage } from '../../../src/pages/manager/CustomersListPage.js';
 
 test('Assert manager can add new customer', async ({ page }) => {
+  const addCustomerPage = new AddCustomerPage(page);
+  const customersListPage = new CustomersListPage(page);
+  const firstNameFaker = faker.person.firstName();
+  const lastNameFaker = faker.person.lastName();
+  const postCodeFaker = faker.location.zipCode();
+
+  await addCustomerPage.open();
+  await addCustomerPage.fillCustomerDetails(firstNameFaker, lastNameFaker, postCodeFaker);
+  await addCustomerPage.clickAddCustomer();
+  await page.reload();
+  await addCustomerPage.clickCustomersButton();
+  await customersListPage.assertManagerAddedNewCustomerDataVisible(firstNameFaker, lastNameFaker, postCodeFaker);
+
   /* 
   Test:
   1. Open add customer page by link
@@ -20,7 +35,7 @@ test('Assert manager can add new customer', async ({ page }) => {
   Tips:
   1. Use faker for test data generation, example usage:
     const firstName = faker.person.firstName();
-    const lastName = faker.person.LastName();
+    const lastName = faker.person.lastName();
     const postCode = faker.location.zipCode(); 
 
   2. Do not rely on the customer row id for the steps 8-11. 
